@@ -16,14 +16,17 @@ class UserResponse(BaseModel):
     #read directly from the ORM response
     class Config:
         from_attributes = True
-    
+
+# request schema -> when the user attempts to login    
 class UserLogin(BaseModel):
     email: str
     password: str
 
+# response schema that the user recieves after a successful login
 class Token(BaseModel):
-    access_tokenm: str
+    access_token: str
     token_type: str
 
+# helper schema used during the token verification phase
 class TokenData(BaseModel):
     email: Optional[str] = None

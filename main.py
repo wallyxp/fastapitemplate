@@ -89,7 +89,7 @@ get_db()
 #Auth dependencies
 def get_current_user(token: str = Depends(oauth2_scheme), db:Session = Depends(get_db)):
     token_data = verify_token(token)
-    user = db.query(User).filter(User.email == token.data.email).first()
+    user = db.query(User).filter(User.email == token_data.email).first()
     if user is None:
         raise HTTPException(
             status_code=401,
@@ -102,8 +102,8 @@ def get_current_user(token: str = Depends(oauth2_scheme), db:Session = Depends(g
 def get_current_active_user(current_user: User = Depends(get_current_user)):
     if not current_user.is_active:
         raise HTTPException(
-            status_code=404,
-            detail="Inactive user"
+            status_code=403,
+            detail="Forbidden - Inactive User"
         )
     return current_user
 
@@ -143,7 +143,7 @@ def login_for_access_token(form_data: OAuth2PasswordRequestForm = Depends(), db:
 
     if not user.is_active:
         raise HTTPException(
-            status_code=404,
+            status_code=403,
             detail="Inactive User"
         )
 
@@ -152,7 +152,7 @@ def login_for_access_token(form_data: OAuth2PasswordRequestForm = Depends(), db:
         data={"sub": user.email}, expires_delta= access_token_expires
     )
 
-    return {"acess_toke": access_token, "token_type":"bearer"}
+    return {"access_token": access_token, "token_type":"bearer"}
 
 # API Endpoints
 
